@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نکسا دیجیتال | NEXA DIGITAL</title>
+<meta name="claude:search" content="A bilingual Persian and English digital products store with search, categories, cart, coupon and FAQ. It has a Persian admin panel for editing products and settings. Sample products, orders are sent by messaging app.">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5fb;--card:#fff;--ink:#14163a;--mut:#666a8a;--line:#dfe2f0;--a:#4b3df5;--b:#00b8a9;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d0f24;--card:#181b36;--ink:#eef0ff;--mut:#a3a7c9;--line:#2b2f55;--a:#8b80ff;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d0f24;--card:#181b36;--ink:#eef0ff;--mut:#a3a7c9;--line:#2b2f55;--a:#8b80ff;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.8 Vazirmatn,Tahoma,sans-serif}
+#app{max-width:960px;margin:auto;padding:14px}
+button,input,textarea,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 14px}
+input,textarea,select{width:100%;margin:3px 0 9px}
+button{cursor:pointer}.p{background:var(--a);border-color:var(--a);color:var(--bg);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.top{justify-content:space-between}.top b{font-size:20px;font-weight:900}
+.hero{margin:16px 0;padding:34px 22px;border-radius:28px 6px 28px 6px;background:linear-gradient(120deg,#2a1fb8,#007f86);color:#fff}
+.hero h1{font-size:clamp(26px,6vw,44px);line-height:1.4;font-weight:900}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:12px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px}
+.ic{font-size:44px}.mut{color:var(--mut)}s{color:var(--mut);margin-inline-start:6px}
+details{margin-bottom:8px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="application/json" id="data">{"v":1,"name":"NEXA DIGITAL","tg":"","card":"","pass":"1234","code":"NEXA10","off":10,"hfa":"ابزارهای دیجیتال برای ساختن و فروختن","hen":"Digital tools to build and sell","items":[
+{"i":"🤖","fa":"بسته پرامپت هوش مصنوعی","en":"AI prompt pack","c":"ai","p":150000,"o":200000,"dfa":"نمونه: پرامپت‌های آماده برای تولید محتوا","den":"Sample: ready prompts for content"},
+{"i":"🧩","fa":"قالب سایت","en":"Website template","c":"web","p":350000,"o":0,"dfa":"نمونه: قالب واکنش‌گرا","den":"Sample: responsive template"},
+{"i":"📘","fa":"کتاب الکترونیک","en":"E-book","c":"book","p":90000,"o":0,"dfa":"نمونه: راهنمای شروع فروش","den":"Sample: getting started guide"},
+{"i":"🎨","fa":"فایل‌های گرافیکی","en":"Graphic assets","c":"design","p":120000,"o":160000,"dfa":"نمونه: قالب پست و استوری","den":"Sample: post and story kits"},
+{"i":"🎓","fa":"دوره آموزشی","en":"Online course","c":"course","p":490000,"o":0,"dfa":"نمونه: دوره ویدیویی","den":"Sample: video course"},
+{"i":"🛠","fa":"نرم‌افزار کاربردی","en":"Utility software","c":"soft","p":250000,"o":0,"dfa":"نمونه: ابزار کوچک","den":"Sample: small tool"}]}</script>
+<script>
+const $=s=>document.querySelector(s),get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let D=JSON.parse($('#data').textContent);const s=get('nx');if(s&&s.v>D.v)D=s;
+let L=get('nl')||'fa',cart=get('nc')||[],fav=get('nf')||[],cat='all',q='',sort='',view='shop',disc=0,edit=-1;
+const C={all:['همه','All'],ai:['هوش مصنوعی','AI'],web:['قالب','Templates'],book:['کتاب','Books'],design:['گرافیک','Design'],course:['دوره','Courses'],soft:['نرم‌افزار','Software'],fav:['علاقه‌مندی','Favorites']};
+const t=(f,e)=>L=='fa'?f:e,esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),money=n=>Number(n).toLocaleString(L=='fa'?'fa-IR':'en-US')+t(' تومان',' Toman');
+function save(){D.v=Date.now();put('nx',D);render()}
+function list(){let a=D.items.map((x,i)=>({...x,id:i})).filter(x=>(cat=='all'||(cat=='fav'?fav.includes(x.id):x.c==cat))&&(x.fa+x.en).toLowerCase().includes(q.toLowerCase()));if(sort)a.sort((x,y)=>(x.p-y.p)*sort);
+return a.map(x=>`<div class="box"><div class="row top"><span class="ic">${esc(x.i)}</span><button aria-label="favorite" onclick="star(${x.id})">${fav.includes(x.id)?'❤️':'🤍'}</button></div><h3>${esc(t(x.fa,x.en))}</h3><p class="mut">${esc(t(x.dfa,x.den))}</p><p><b>${money(x.p)}</b>${x.o>x.p?`<s>${money(x.o)}</s>`:''}</p><button class="p" onclick="add(${x.id})">${t('افزودن به سبد','Add to cart')}</button></div>`).join('')||`<p>${t('محصولی پیدا نشد','No products found')}</p>`}
+function shop(){const items=cart.map(i=>D.items[i]).filter(Boolean),sum=Math.round(items.reduce((a,x)=>a+x.p,0)*(1-disc/100));
+return `<div class="hero"><h1>${esc(t(D.hfa,D.hen))}</h1><p>${t('سفارش با پیام، تحویل آنلاین','Order by message, delivered online')}</p></div>
+<input aria-label="search" placeholder="${t('جستجوی محصول','Search products')}" value="${esc(q)}" oninput="q=this.value;$('#g').innerHTML=list()">
+<div class="row">${Object.keys(C).map(k=>`<button class="${cat==k?'p':''}" onclick="cat='${k}';render()">${t(...C[k])}</button>`).join('')}<button onclick="sort=sort==1?-1:1;render()">${t('مرتب‌سازی قیمت','Sort by price')}</button></div>
+<div class="grid" id="g">${list()}</div>
+<div class="box" id="cart"><h2>🛒 ${t('سبد خرید','Cart')}</h2>${items.map((x,n)=>`<div class="row top"><span>${esc(t(x.fa,x.en))}</span><button onclick="del(${n})">✕</button></div>`).join('')||`<p class="mut">${t('سبد خالی است','Your cart is empty')}</p>`}
+<input id="cp" placeholder="${t('کد تخفیف','Coupon code')}"><button onclick="coupon()">${t('اعمال کد','Apply')}</button><p><b>${t('جمع','Total')}: ${money(sum)}</b></p>
+${D.card?`<p>${t('کارت‌به‌کارت','Card transfer')}: <bdi>${esc(D.card)}</bdi></p>`:''}<button class="p" onclick="order(${sum})">${t('ثبت سفارش در تلگرام','Order on Telegram')}</button></div>
+<h2>${t('پرسش‌های متداول','FAQ')}</h2>
+<details class="box"><summary>${t('محصول چطور تحویل می‌شود؟','How is it delivered?')}</summary>${t('پس از تأیید پرداخت، لینک دانلود برای شما فرستاده می‌شود.','A download link is sent after payment is confirmed.')}</details>
+<details class="box"><summary>${t('چطور پشتیبانی بگیرم؟','How do I get support?')}</summary>${t('در تلگرام پیام بدهید.','Message us on Telegram.')}</details>`}
+const F=[['name','نام فروشگاه'],['hfa','شعار فارسی'],['hen','شعار انگلیسی'],['tg','آیدی تلگرام (بدون @)'],['card','شماره کارت (اختیاری)'],['code','کد تخفیف'],['off','درصد تخفیف'],['pass','رمز پنل']],P=[['i','آیکن (ایموجی)'],['fa','نام فارسی'],['en','نام انگلیسی'],['dfa','توضیح فارسی'],['den','توضیح انگلیسی'],['p','قیمت (تومان)'],['o','قیمت قبل از تخفیف']];
+const field=(id,l,v)=>`<label>${l}<input id="${id}" value="${esc(v)}"></label>`;
+function admin(){const x=D.items[edit]||{i:'📦',fa:'',en:'',dfa:'',den:'',p:0,o:0,c:'ai'};
+return `<div dir="rtl"><h2>پنل مدیریت</h2><p class="mut">تعداد محصولات: ${D.items.length}</p>
+<div class="box"><h3>${edit<0?'محصول جدید':'ویرایش محصول'}</h3>${P.map(f=>field('p_'+f[0],f[1],x[f[0]])).join('')}<label>دسته<select id="p_c">${Object.keys(C).slice(1,-1).map(k=>`<option value="${k}" ${x.c==k?'selected':''}>${C[k][0]}</option>`).join('')}</select></label><button class="p" onclick="saveP()">ذخیره محصول</button></div>
+<div class="box">${D.items.map((y,i)=>`<div class="row top"><span>${esc(y.fa)}</span><span><button onclick="edit=${i};render();scrollTo(0,0)">ویرایش</button> <button onclick="rm(this,${i})">حذف</button></span></div>`).join('')}</div>
+<div class="box"><h3>تنظیمات</h3>${F.map(f=>field('s_'+f[0],f[1],D[f[0]])).join('')}<button class="p" onclick="saveS()">ذخیره تنظیمات</button></div>
+<button class="p" onclick="dl()">دانلود سایت به‌روزشده</button><p class="mut">دکمه دانلود در فایل دانلودشده کار می‌کند.</p></div>`}
+function render(){document.documentElement.lang=L;document.documentElement.dir=L=='fa'?'rtl':'ltr';
+$('#app').innerHTML=`<div class="row top"><b>${esc(D.name)}</b><span class="row"><button onclick="L=L=='fa'?'en':'fa';put('nl',L);render()">${t('English','فارسی')}</button><button onclick="panel()">${view=='shop'?t('مدیریت','Admin'):t('فروشگاه','Store')}</button>${view=='shop'?`<button onclick="$('#cart').scrollIntoView()">🛒 ${cart.length}</button>`:''}</span></div><div id="m">${view=='shop'?shop():view=='login'?`<div class="box" dir="rtl"><label>رمز پنل<input id="pw" type="password"></label><button class="p" onclick="login()">ورود</button><p id="err"></p></div>`:admin()}</div>`}
+function panel(){view=view=='shop'?'login':'shop';render()}
+function login(){if($('#pw').value==D.pass){view='admin';render()}else $('#err').textContent='رمز نادرست است'}
+function add(i){cart.push(i);put('nc',cart);render()}
+function del(n){cart.splice(n,1);put('nc',cart);render()}
+function star(i){fav=fav.includes(i)?fav.filter(x=>x!=i):[...fav,i];put('nf',fav);render()}
+function coupon(){disc=$('#cp').value.trim().toUpperCase()==D.code.toUpperCase()?Math.min(100,+D.off||0):0;render()}
+function order(sum){if(!cart.length)return;const msg=t('سفارش','Order')+': '+cart.map(i=>D.items[i]?.fa).join('، ')+' | '+money(sum);
+if(!D.tg){alertBox(t('آیدی تلگرام هنوز در پنل ثبت نشده است.','The store has not set a Telegram ID yet.'));return}
+window.open('https://t.me/'+encodeURIComponent(D.tg)+'?text='+encodeURIComponent(msg),'_blank')}
+function alertBox(m){$('#cart').insertAdjacentHTML('beforeend',`<p>${esc(m)}</p>`)}
+function saveP(){const x={c:$('#p_c').value};P.forEach(f=>x[f[0]]=$('#p_'+f[0]).value);x.p=+x.p||0;x.o=+x.o||0;if(!x.fa)return;if(edit<0)D.items.push(x);else D.items[edit]=x;edit=-1;save()}
+function rm(b,i){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='مطمئنید؟';return}D.items.splice(i,1);cart=[];fav=[];put('nc',cart);put('nf',fav);edit=-1;save()}
+function saveS(){F.forEach(f=>D[f[0]]=$('#s_'+f[0]).value.trim());D.tg=D.tg.replace('@','');save()}
+function dl(){const h=document.documentElement.cloneNode(true);h.querySelector('#app').innerHTML='';h.querySelector('#data').textContent=JSON.stringify(D).replace(/</g,'\\u003c');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!DOCTYPE html>'+h.outerHTML],{type:'text/html'}));a.download='index.html';a.click()}
+render();
+</script>
+</body>
+</html>
