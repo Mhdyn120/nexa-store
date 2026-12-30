@@ -1,86 +1,60 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>نکسا دیجیتال | NEXA DIGITAL</title>
-<meta name="claude:search" content="A bilingual Persian and English digital products store with search, categories, cart, coupon and FAQ. It has a Persian admin panel for editing products and settings. Sample products, orders are sent by messaging app.">
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;900&display=swap" rel="stylesheet">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="NEXA DIGITAL — فروشگاه محصولات دیجیتال، فایل‌ها، قالب‌ها و ابزارهای کاربردی">
+<title>NEXA DIGITAL | SMART DIGITAL PRODUCTS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f3f5fb;--card:#fff;--ink:#14163a;--mut:#666a8a;--line:#dfe2f0;--a:#4b3df5;--b:#00b8a9;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d0f24;--card:#181b36;--ink:#eef0ff;--mut:#a3a7c9;--line:#2b2f55;--a:#8b80ff;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#0d0f24;--card:#181b36;--ink:#eef0ff;--mut:#a3a7c9;--line:#2b2f55;--a:#8b80ff;color-scheme:dark}
-*{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.8 Vazirmatn,Tahoma,sans-serif}
-#app{max-width:960px;margin:auto;padding:14px}
-button,input,textarea,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 14px}
-input,textarea,select{width:100%;margin:3px 0 9px}
-button{cursor:pointer}.p{background:var(--a);border-color:var(--a);color:var(--bg);font-weight:600}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.top{justify-content:space-between}.top b{font-size:20px;font-weight:900}
-.hero{margin:16px 0;padding:34px 22px;border-radius:28px 6px 28px 6px;background:linear-gradient(120deg,#2a1fb8,#007f86);color:#fff}
-.hero h1{font-size:clamp(26px,6vw,44px);line-height:1.4;font-weight:900}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:12px 0}
-.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px}
-.ic{font-size:44px}.mut{color:var(--mut)}s{color:var(--mut);margin-inline-start:6px}
-details{margin-bottom:8px}
-</style>
-</head>
+:root{--bg:#090d18;--panel:#111a2b;--panel2:#172238;--text:#f4f6fb;--muted:#a6b0c3;--line:#26334a;--gold:#e8bd68;--cyan:#51d5cf;--radius:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#1b2b48 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.85 Vazirmatn,Tahoma,sans-serif}a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{cursor:pointer}.wrap{width:min(1120px,92%);margin:auto}
+header{position:sticky;top:0;z-index:10;background:#090d18ed;border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}.nav{height:74px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:900;font-size:22px;letter-spacing:1px}.brand span{color:var(--gold)}.navlinks{display:flex;gap:20px;color:var(--muted)}.actions{display:flex;gap:8px}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 15px;border-radius:12px}.btn.primary{background:linear-gradient(120deg,#d9a94f,#f0d18a);border:0;color:#17130b;font-weight:800}.hero{padding:76px 0 58px;display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:35px}.eyebrow{color:var(--cyan);font-weight:700;letter-spacing:2px}.hero h1{font-size:clamp(34px,6vw,62px);line-height:1.25;margin:12px 0}.hero h1 span{color:var(--gold)}.hero p{color:var(--muted);max-width:620px}.hero-art{min-height:260px;border:1px solid #394765;border-radius:28px;background:linear-gradient(145deg,#172b48,#101729 65%,#26364e);display:grid;place-items:center;box-shadow:0 25px 70px #0006}.orb{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;font-size:72px;background:radial-gradient(circle at 30% 25%,#fff5ce,#d7a94f 35%,#4c3b28 72%);box-shadow:0 0 75px #d8ad5b55}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 54px}.stat,.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}.stat{padding:15px;text-align:center;color:var(--muted)}.stat b{display:block;color:var(--gold);font-size:20px}
+section{padding:24px 0 45px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:20px}.section-head h2{font-size:27px;margin:0}.section-head p{margin:3px 0 0;color:var(--muted)}.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:18px}.filters input,.filters select{background:var(--panel);border:1px solid var(--line);border-radius:11px;color:var(--text);padding:11px 13px}.filters input{flex:1;min-width:190px}.filters select{min-width:145px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.chip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:30px;padding:7px 14px}.chip.active{background:#dcb45f;color:#17130b;border-color:#dcb45f;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{overflow:hidden;transition:.2s}.card:hover{transform:translateY(-4px);border-color:#6b7891}.cover{height:150px;display:grid;place-items:center;font-size:54px;background:linear-gradient(135deg,#203b5b,#18243a)}.cardbody{padding:16px}.tag{font-size:12px;color:var(--cyan)}.card h3{margin:5px 0;font-size:18px}.card p{color:var(--muted);font-size:13px;min-height:52px;margin:4px 0 12px}.cardfoot{display:flex;align-items:center;justify-content:space-between;gap:8px}.price{color:var(--gold);font-weight:700;font-size:13px}.cardfoot button{padding:8px 11px;font-size:13px}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.feature{padding:20px}.feature b{display:block;margin:7px 0}.feature p{color:var(--muted);margin:0;font-size:13px}
+.faq{display:grid;grid-template-columns:1fr 1fr;gap:12px}.faq details{background:var(--panel);border:1px solid var(--line);padding:15px;border-radius:14px}.faq summary{cursor:pointer;font-weight:700}.faq p{color:var(--muted);font-size:14px}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted)}.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.cartbox{position:fixed;inset:0 0 0 auto;width:min(420px,94vw);background:#0e1728;z-index:30;border-left:1px solid var(--line);padding:20px;transform:translateX(110%);transition:.25s;overflow:auto}.cartbox.open{transform:none}.shade{position:fixed;inset:0;background:#0009;z-index:29;display:none}.shade.show{display:block}.cartrow{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.empty{color:var(--muted);padding:24px 0}.notice{font-size:12px;color:var(--muted);margin-top:12px}
+@media(max-width:760px){.navlinks{display:none}.hero{grid-template-columns:1fr;padding:48px 0 32px}.hero-art{min-height:190px}.orb{width:140px;height:140px;font-size:55px}.grid{grid-template-columns:repeat(2,1fr)}.features{grid-template-columns:1fr}.faq{grid-template-columns:1fr}}
+@media(max-width:460px){.grid{grid-template-columns:1fr}.stats{gap:7px}.stat{font-size:12px;padding:10px}.brand{font-size:18px}.nav{height:65px}}
+</style></head>
 <body>
-<div id="app"></div>
-<script type="application/json" id="data">{"v":1,"name":"NEXA DIGITAL","tg":"","card":"","pass":"1234","code":"NEXA10","off":10,"hfa":"ابزارهای دیجیتال برای ساختن و فروختن","hen":"Digital tools to build and sell","items":[
-{"i":"🤖","fa":"بسته پرامپت هوش مصنوعی","en":"AI prompt pack","c":"ai","p":150000,"o":200000,"dfa":"نمونه: پرامپت‌های آماده برای تولید محتوا","den":"Sample: ready prompts for content"},
-{"i":"🧩","fa":"قالب سایت","en":"Website template","c":"web","p":350000,"o":0,"dfa":"نمونه: قالب واکنش‌گرا","den":"Sample: responsive template"},
-{"i":"📘","fa":"کتاب الکترونیک","en":"E-book","c":"book","p":90000,"o":0,"dfa":"نمونه: راهنمای شروع فروش","den":"Sample: getting started guide"},
-{"i":"🎨","fa":"فایل‌های گرافیکی","en":"Graphic assets","c":"design","p":120000,"o":160000,"dfa":"نمونه: قالب پست و استوری","den":"Sample: post and story kits"},
-{"i":"🎓","fa":"دوره آموزشی","en":"Online course","c":"course","p":490000,"o":0,"dfa":"نمونه: دوره ویدیویی","den":"Sample: video course"},
-{"i":"🛠","fa":"نرم‌افزار کاربردی","en":"Utility software","c":"soft","p":250000,"o":0,"dfa":"نمونه: ابزار کوچک","den":"Sample: small tool"}]}</script>
+<header><div class="wrap nav"><a class="brand" href="#"><span>NEXA</span> DIGITAL</a><nav class="navlinks"><a href="#shop">فروشگاه</a><a href="#benefits">مزایا</a><a href="#faq">سؤالات</a><a href="#contact">پشتیبانی</a></nav><div class="actions"><button class="btn" onclick="toggleCart()">سبد خرید <b id="count">۰</b></button><button class="btn" onclick="toggleLang()">EN</button></div></div></header>
+<main class="wrap">
+<div class="hero"><div><div class="eyebrow">SMART DIGITAL PRODUCTS</div><h1>دنیای ابزارهای <span>دیجیتال</span> در یک فروشگاه</h1><p>قالب‌ها، پرامپت‌ها، فایل‌های گرافیکی و منابع آموزشی برای سازندگان محتوا، فریلنسرها و کسب‌وکارهای آنلاین.</p><div class="actions"><a class="btn primary" href="#shop">مشاهده محصولات</a><a class="btn" href="https://t.me/MivaNickhah" target="_blank" rel="noopener">ارتباط با پشتیبانی</a></div></div><div class="hero-art"><div class="orb">✦</div></div></div>
+<div class="stats"><div class="stat"><b>۶+</b>دسته محصول</div><div class="stat"><b>۲۴/۷</b>ثبت سفارش آنلاین</div><div class="stat"><b>دیجیتال</b>تحویل فایل</div></div>
+<section id="shop"><div class="section-head"><div><h2>محصولات دیجیتال</h2><p>محصول موردنظرت را جست‌وجو و به سبد خرید اضافه کن.</p></div><span id="results" class="tag"></span></div>
+<div class="filters"><input id="search" placeholder="جست‌وجوی محصول..." oninput="render()"><select id="sort" onchange="render()"><option value="default">مرتب‌سازی</option><option value="name">نام محصول</option></select></div>
+<div class="chips" id="chips"></div><div class="grid" id="products"></div>
+<p class="notice">توجه: قیمت و موجودی نهایی هر محصول هنگام ثبت سفارش در تلگرام تأیید می‌شود. پرداخت فقط پس از اعلام روش پرداخت معتبر انجام شود.</p></section>
+<section id="benefits"><div class="section-head"><div><h2>چرا NEXA DIGITAL؟</h2><p>تجربه خرید ساده و روشن برای محصولات دیجیتال.</p></div></div><div class="features"><div class="card feature"><div class="tag">01 · دسترسی</div><b>محصولات کاربردی</b><p>مجموعه‌ای از منابع دیجیتال برای تولید محتوا، طراحی و کار آنلاین.</p></div><div class="card feature"><div class="tag">02 · پشتیبانی</div><b>ارتباط مستقیم</b><p>پیش از پرداخت می‌توانی درباره جزئیات و سازگاری محصول سؤال کنی.</p></div><div class="card feature"><div class="tag">03 · شفافیت</div><b>تأیید سفارش</b><p>جزئیات قیمت، فایل و روش تحویل پیش از پرداخت با مشتری هماهنگ می‌شود.</p></div></div></section>
+<section id="faq"><div class="section-head"><div><h2>سؤالات متداول</h2><p>اطلاعات مهم پیش از ثبت سفارش.</p></div></div><div class="faq"><details><summary>چطور سفارش ثبت کنم؟</summary><p>محصولات را به سبد اضافه کن و دکمه ثبت سفارش را بزن تا متن سفارش در تلگرام برای پشتیبانی آماده شود.</p></details><details><summary>فایل چه زمانی تحویل می‌شود؟</summary><p>زمان و روش تحویل هر محصول پیش از پرداخت در تلگرام تأیید می‌شود.</p></details><details><summary>آیا پرداخت آنلاین فعال است؟</summary><p>در حال حاضر پرداخت آنلاین در این سایت فعال نیست. پیش از هر پرداخت، روش معتبر را از پشتیبانی تأیید کن.</p></details><details><summary>آیا امکان پرسش پیش از خرید وجود دارد؟</summary><p>بله، از طریق تلگرام پشتیبانی درباره محتوا، فرمت و سازگاری محصول سؤال کن.</p></details></div></section>
+<section id="contact"><div class="card feature"><div class="section-head"><div><h2>پشتیبانی NEXA</h2><p>برای دریافت جزئیات محصولات و پیگیری سفارش.</p></div><a class="btn primary" href="https://t.me/MivaNickhah" target="_blank" rel="noopener">گفت‌وگو در تلگرام</a></div><p class="notice">پشتیبانی تلگرام: @MivaNickhah · ایمیل: Mehdinikkhah37@gmail.com</p></div></section>
+</main>
+<footer><div class="wrap foot"><b>NEXA DIGITAL · SMART DIGITAL PRODUCTS</b><span>© 2026 NEXA DIGITAL. All rights reserved.</span></div></footer>
+<div class="shade" id="shade" onclick="toggleCart()"></div><aside class="cartbox" id="cart"><div class="section-head"><h2>سبد خرید</h2><button class="btn" onclick="toggleCart()">بستن ×</button></div><div id="cartitems"></div><button class="btn primary" style="width:100%;margin-top:18px" onclick="checkout()">ثبت سفارش در تلگرام</button><p class="notice">این دکمه سفارش را برای پشتیبانی آماده می‌کند؛ پرداخت و تحویل تا زمان هماهنگی دستی انجام نمی‌شود.</p></aside>
 <script>
-const $=s=>document.querySelector(s),get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let D=JSON.parse($('#data').textContent);const s=get('nx');if(s&&s.v>D.v)D=s;
-let L=get('nl')||'fa',cart=get('nc')||[],fav=get('nf')||[],cat='all',q='',sort='',view='shop',disc=0,edit=-1;
-const C={all:['همه','All'],ai:['هوش مصنوعی','AI'],web:['قالب','Templates'],book:['کتاب','Books'],design:['گرافیک','Design'],course:['دوره','Courses'],soft:['نرم‌افزار','Software'],fav:['علاقه‌مندی','Favorites']};
-const t=(f,e)=>L=='fa'?f:e,esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),money=n=>Number(n).toLocaleString(L=='fa'?'fa-IR':'en-US')+t(' تومان',' Toman');
-function save(){D.v=Date.now();put('nx',D);render()}
-function list(){let a=D.items.map((x,i)=>({...x,id:i})).filter(x=>(cat=='all'||(cat=='fav'?fav.includes(x.id):x.c==cat))&&(x.fa+x.en).toLowerCase().includes(q.toLowerCase()));if(sort)a.sort((x,y)=>(x.p-y.p)*sort);
-return a.map(x=>`<div class="box"><div class="row top"><span class="ic">${esc(x.i)}</span><button aria-label="favorite" onclick="star(${x.id})">${fav.includes(x.id)?'❤️':'🤍'}</button></div><h3>${esc(t(x.fa,x.en))}</h3><p class="mut">${esc(t(x.dfa,x.den))}</p><p><b>${money(x.p)}</b>${x.o>x.p?`<s>${money(x.o)}</s>`:''}</p><button class="p" onclick="add(${x.id})">${t('افزودن به سبد','Add to cart')}</button></div>`).join('')||`<p>${t('محصولی پیدا نشد','No products found')}</p>`}
-function shop(){const items=cart.map(i=>D.items[i]).filter(Boolean),sum=Math.round(items.reduce((a,x)=>a+x.p,0)*(1-disc/100));
-return `<div class="hero"><h1>${esc(t(D.hfa,D.hen))}</h1><p>${t('سفارش با پیام، تحویل آنلاین','Order by message, delivered online')}</p></div>
-<input aria-label="search" placeholder="${t('جستجوی محصول','Search products')}" value="${esc(q)}" oninput="q=this.value;$('#g').innerHTML=list()">
-<div class="row">${Object.keys(C).map(k=>`<button class="${cat==k?'p':''}" onclick="cat='${k}';render()">${t(...C[k])}</button>`).join('')}<button onclick="sort=sort==1?-1:1;render()">${t('مرتب‌سازی قیمت','Sort by price')}</button></div>
-<div class="grid" id="g">${list()}</div>
-<div class="box" id="cart"><h2>🛒 ${t('سبد خرید','Cart')}</h2>${items.map((x,n)=>`<div class="row top"><span>${esc(t(x.fa,x.en))}</span><button onclick="del(${n})">✕</button></div>`).join('')||`<p class="mut">${t('سبد خالی است','Your cart is empty')}</p>`}
-<input id="cp" placeholder="${t('کد تخفیف','Coupon code')}"><button onclick="coupon()">${t('اعمال کد','Apply')}</button><p><b>${t('جمع','Total')}: ${money(sum)}</b></p>
-${D.card?`<p>${t('کارت‌به‌کارت','Card transfer')}: <bdi>${esc(D.card)}</bdi></p>`:''}<button class="p" onclick="order(${sum})">${t('ثبت سفارش در تلگرام','Order on Telegram')}</button></div>
-<h2>${t('پرسش‌های متداول','FAQ')}</h2>
-<details class="box"><summary>${t('محصول چطور تحویل می‌شود؟','How is it delivered?')}</summary>${t('پس از تأیید پرداخت، لینک دانلود برای شما فرستاده می‌شود.','A download link is sent after payment is confirmed.')}</details>
-<details class="box"><summary>${t('چطور پشتیبانی بگیرم؟','How do I get support?')}</summary>${t('در تلگرام پیام بدهید.','Message us on Telegram.')}</details>`}
-const F=[['name','نام فروشگاه'],['hfa','شعار فارسی'],['hen','شعار انگلیسی'],['tg','آیدی تلگرام (بدون @)'],['card','شماره کارت (اختیاری)'],['code','کد تخفیف'],['off','درصد تخفیف'],['pass','رمز پنل']],P=[['i','آیکن (ایموجی)'],['fa','نام فارسی'],['en','نام انگلیسی'],['dfa','توضیح فارسی'],['den','توضیح انگلیسی'],['p','قیمت (تومان)'],['o','قیمت قبل از تخفیف']];
-const field=(id,l,v)=>`<label>${l}<input id="${id}" value="${esc(v)}"></label>`;
-function admin(){const x=D.items[edit]||{i:'📦',fa:'',en:'',dfa:'',den:'',p:0,o:0,c:'ai'};
-return `<div dir="rtl"><h2>پنل مدیریت</h2><p class="mut">تعداد محصولات: ${D.items.length}</p>
-<div class="box"><h3>${edit<0?'محصول جدید':'ویرایش محصول'}</h3>${P.map(f=>field('p_'+f[0],f[1],x[f[0]])).join('')}<label>دسته<select id="p_c">${Object.keys(C).slice(1,-1).map(k=>`<option value="${k}" ${x.c==k?'selected':''}>${C[k][0]}</option>`).join('')}</select></label><button class="p" onclick="saveP()">ذخیره محصول</button></div>
-<div class="box">${D.items.map((y,i)=>`<div class="row top"><span>${esc(y.fa)}</span><span><button onclick="edit=${i};render();scrollTo(0,0)">ویرایش</button> <button onclick="rm(this,${i})">حذف</button></span></div>`).join('')}</div>
-<div class="box"><h3>تنظیمات</h3>${F.map(f=>field('s_'+f[0],f[1],D[f[0]])).join('')}<button class="p" onclick="saveS()">ذخیره تنظیمات</button></div>
-<button class="p" onclick="dl()">دانلود سایت به‌روزشده</button><p class="mut">دکمه دانلود در فایل دانلودشده کار می‌کند.</p></div>`}
-function render(){document.documentElement.lang=L;document.documentElement.dir=L=='fa'?'rtl':'ltr';
-$('#app').innerHTML=`<div class="row top"><b>${esc(D.name)}</b><span class="row"><button onclick="L=L=='fa'?'en':'fa';put('nl',L);render()">${t('English','فارسی')}</button><button onclick="panel()">${view=='shop'?t('مدیریت','Admin'):t('فروشگاه','Store')}</button>${view=='shop'?`<button onclick="$('#cart').scrollIntoView()">🛒 ${cart.length}</button>`:''}</span></div><div id="m">${view=='shop'?shop():view=='login'?`<div class="box" dir="rtl"><label>رمز پنل<input id="pw" type="password"></label><button class="p" onclick="login()">ورود</button><p id="err"></p></div>`:admin()}</div>`}
-function panel(){view=view=='shop'?'login':'shop';render()}
-function login(){if($('#pw').value==D.pass){view='admin';render()}else $('#err').textContent='رمز نادرست است'}
-function add(i){cart.push(i);put('nc',cart);render()}
-function del(n){cart.splice(n,1);put('nc',cart);render()}
-function star(i){fav=fav.includes(i)?fav.filter(x=>x!=i):[...fav,i];put('nf',fav);render()}
-function coupon(){disc=$('#cp').value.trim().toUpperCase()==D.code.toUpperCase()?Math.min(100,+D.off||0):0;render()}
-function order(sum){if(!cart.length)return;const msg=t('سفارش','Order')+': '+cart.map(i=>D.items[i]?.fa).join('، ')+' | '+money(sum);
-if(!D.tg){alertBox(t('آیدی تلگرام هنوز در پنل ثبت نشده است.','The store has not set a Telegram ID yet.'));return}
-window.open('https://t.me/'+encodeURIComponent(D.tg)+'?text='+encodeURIComponent(msg),'_blank')}
-function alertBox(m){$('#cart').insertAdjacentHTML('beforeend',`<p>${esc(m)}</p>`)}
-function saveP(){const x={c:$('#p_c').value};P.forEach(f=>x[f[0]]=$('#p_'+f[0]).value);x.p=+x.p||0;x.o=+x.o||0;if(!x.fa)return;if(edit<0)D.items.push(x);else D.items[edit]=x;edit=-1;save()}
-function rm(b,i){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='مطمئنید؟';return}D.items.splice(i,1);cart=[];fav=[];put('nc',cart);put('nf',fav);edit=-1;save()}
-function saveS(){F.forEach(f=>D[f[0]]=$('#s_'+f[0]).value.trim());D.tg=D.tg.replace('@','');save()}
-function dl(){const h=document.documentElement.cloneNode(true);h.querySelector('#app').innerHTML='';h.querySelector('#data').textContent=JSON.stringify(D).replace(/</g,'\\u003c');
-const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!DOCTYPE html>'+h.outerHTML],{type:'text/html'}));a.download='index.html';a.click()}
+const products=[
+{id:1,icon:"🤖",cat:"ai",title:"بسته پرامپت هوش مصنوعی",desc:"مجموعه پرامپت‌های آماده برای ایده‌پردازی، تولید محتوا، کپشن و کارهای روزمره با هوش مصنوعی.",type:"پرامپت و ابزار هوش مصنوعی"},
+{id:2,icon:"📱",cat:"social",title:"کیت ۳۰ روزه تولید محتوای شبکه‌های اجتماعی",desc:"تقویم محتوایی ۳۰ روزه، ایده پست، الگوی کپشن و گردش‌کار هفتگی برای کسب‌وکارهای کوچک.",type:"شبکه‌های اجتماعی"},
+{id:3,icon:"💻",cat:"web",title:"قالب آماده وب‌سایت",desc:"قالب واکنش‌گرا برای شروع وب‌سایت معرفی خدمات یا فروش محصولات دیجیتال.",type:"قالب وب و کدنویسی"},
+{id:4,icon:"🎨",cat:"design",title:"مجموعه قالب‌های گرافیکی",desc:"قالب‌های قابل ویرایش برای پست و استوری و محتوای تبلیغاتی شبکه‌های اجتماعی.",type:"فایل‌های گرافیکی"},
+{id:5,icon:"📘",cat:"book",title:"راهنمای شروع فروش محصولات دیجیتال",desc:"راهنمای مقدماتی انتخاب محصول، آماده‌سازی فایل، معرفی محصول و ارتباط با مشتری.",type:"کتاب و فایل PDF"},
+{id:6,icon:"🎬",cat:"media",title:"پک منابع ویدیو و صدا",desc:"منابع دیجیتال برای تدوین، تولید محتوای ویدیویی و پروژه‌های خلاقانه.",type:"فایل ویدیویی و صوتی"},
+{id:7,icon:"📊",cat:"template",title:"قالب برنامه‌ریزی و مدیریت کار",desc:"قالب‌های برنامه‌ریزی پروژه، پیگیری وظایف و نظم‌دهی به کارهای روزانه.",type:"قالب‌های کاربردی"},
+{id:8,icon:"🧩",cat:"web",title:"کیت رابط کاربری و اجزای طراحی",desc:"مجموعه اجزای پایه برای طراحی صفحات وب و نمونه‌سازی رابط کاربری.",type:"قالب و طراحی"},
+{id:9,icon:"🎓",cat:"course",title:"مینی‌دوره مهارت‌های دیجیتال",desc:"محتوای آموزشی مقدماتی برای آشنایی با ابزارهای دیجیتال و روش استفاده از آن‌ها.",type:"دوره آموزشی"}
+];
+const categories=[["all","همه محصولات"],["ai","هوش مصنوعی"],["social","شبکه‌های اجتماعی"],["web","قالب وب و کدنویسی"],["design","گرافیک"],["book","کتاب و PDF"],["media","ویدیو و صوت"],["template","قالب‌ها"],["course","دوره‌ها"]];
+let category="all",cartItems=JSON.parse(localStorage.getItem("nexa_cart")||"[]"),english=false;
+function renderChips(){document.getElementById("chips").innerHTML=categories.map(([id,label])=>'<button class="chip '+(category===id?'active':'')+'" onclick="category=\\''+id+'\\';render()">'+label+'</button>').join("")}
+function render(){renderChips();let q=document.getElementById("search").value.trim().toLowerCase();let rows=products.filter(p=>(category==="all"||p.cat===category)&&[p.title,p.desc,p.type].join(" ").toLowerCase().includes(q));if(document.getElementById("sort").value==="name")rows.sort((a,b)=>a.title.localeCompare(b.title,"fa"));document.getElementById("results").textContent=rows.length+" محصول";document.getElementById("products").innerHTML=rows.map(p=>'<article class="card"><div class="cover">'+p.icon+'</div><div class="cardbody"><span class="tag">'+p.type+'</span><h3>'+p.title+'</h3><p>'+p.desc+'</p><div class="cardfoot"><span class="price">قیمت با هماهنگی</span><button class="btn primary" onclick="add('+p.id+')">افزودن به سبد</button></div></div></article>').join("")||'<p class="empty">محصولی یافت نشد.</p>';document.getElementById("count").textContent=cartItems.length.toLocaleString("fa-IR");renderCart()}
+function add(id){cartItems.push(id);localStorage.setItem("nexa_cart",JSON.stringify(cartItems));render();toggleCart(true)}
+function removeItem(index){cartItems.splice(index,1);localStorage.setItem("nexa_cart",JSON.stringify(cartItems));render()}
+function renderCart(){document.getElementById("cartitems").innerHTML=cartItems.length?cartItems.map((id,i)=>{let p=products.find(x=>x.id===id);return p?'<div class="cartrow"><span>'+p.title+'</span><button class="btn" onclick="removeItem('+i+')">حذف</button></div>':""}).join(""):'<div class="empty">سبد خرید خالی است.</div>'}
+function toggleCart(force){let open=force===true||!document.getElementById("cart").classList.contains("open");document.getElementById("cart").classList.toggle("open",open);document.getElementById("shade").classList.toggle("show",open)}
+function checkout(){if(!cartItems.length){alert("سبد خرید خالی است.");return}let names=cartItems.map(id=>products.find(p=>p.id===id)?.title).filter(Boolean);let msg="سلام، برای ثبت سفارش از NEXA DIGITAL پیام می‌دهم:\n"+names.map((n,i)=>(i+1)+". "+n).join("\n")+"\nلطفاً قیمت نهایی، موجودی و روش تحویل را اعلام کنید.";window.open("https://t.me/MivaNickhah?text="+encodeURIComponent(msg),"_blank");}
+function toggleLang(){english=!english;alert("نسخه انگلیسی کامل در مرحله بعدی آماده‌سازی می‌شود.")}
 render();
-</script>
-</body>
-</html>
+</script></body></html>
