@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mhdyn120.github.io/nexa-store/sitemap.xml
