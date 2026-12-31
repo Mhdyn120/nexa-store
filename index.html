@@ -375,4 +375,63 @@ function deleteAdmin(id){if(!confirm("محصول حذف شود؟"))return;produc
 
 renderProducts();
 </script>
+<style>
+#storeGuideLaunch{position:fixed;z-index:25;top:88px;inset-inline-end:18px;border:1px solid #d8b36a;background:linear-gradient(120deg,#c59a4c,#f0d99c);color:#17130a;border-radius:13px;padding:10px 15px;font:800 13px Vazirmatn,Tahoma,sans-serif;box-shadow:0 8px 25px #0006}
+#storeGuideModal{position:fixed;inset:0;z-index:80;background:#000b;display:none;align-items:center;justify-content:center;padding:14px}
+#storeGuideModal.show{display:flex}
+#storeGuideBox{width:min(560px,100%);max-height:85vh;overflow:auto;background:#111720;border:1px solid #8e7549;border-radius:19px;padding:18px;box-shadow:0 25px 80px #000b}
+#storeGuideBox h2{margin:0 0 5px;color:var(--gold2);font-size:20px}
+#storeGuideBox .guide-sub{color:var(--muted);font-size:12px;margin:0 0 14px}
+#storeGuideQuestions{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+#storeGuideQuestions button{border:1px solid var(--line);background:#1b2431;color:var(--text);border-radius:20px;padding:7px 10px;font:12px Vazirmatn,Tahoma,sans-serif}
+#storeGuideAnswer{background:#0b1018;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--muted);font-size:13px;line-height:2;min-height:65px;white-space:pre-line}
+#storeGuideInput{width:100%;margin:10px 0;padding:11px;border-radius:11px;background:#0b1018;color:var(--text);border:1px solid var(--line);font:14px Vazirmatn,Tahoma,sans-serif}
+#storeGuideActions{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){#storeGuideLaunch{top:auto;bottom:16px;inset-inline-end:12px;box-shadow:0 8px 28px #0009}}
+</style>
+<button id="storeGuideLaunch" type="button" onclick="openStoreGuide()">راهنمای فروشگاه با ChatGPT</button>
+<div id="storeGuideModal" role="dialog" aria-modal="true" aria-labelledby="storeGuideTitle" onclick="if(event.target===this)closeStoreGuide()">
+ <div id="storeGuideBox">
+  <button class="btn close" type="button" onclick="closeStoreGuide()">بستن ✕</button>
+  <h2 id="storeGuideTitle">راهنمای فروشگاه NEXA DIGITAL</h2>
+  <p class="guide-sub">سؤال خود را بنویسید یا یکی از موضوعات زیر را انتخاب کنید. این نسخه از پاسخ‌های راهنمای ازپیش‌تعریف‌شده استفاده می‌کند و هنوز به هوش مصنوعی زنده متصل نیست.</p>
+  <div id="storeGuideQuestions">
+   <button onclick="answerStoreGuide('payment')">روش پرداخت</button>
+   <button onclick="answerStoreGuide('delivery')">دریافت محصول</button>
+   <button onclick="answerStoreGuide('order')">ثبت سفارش</button>
+   <button onclick="answerStoreGuide('support')">پشتیبانی</button>
+   <button onclick="answerStoreGuide('products')">محصولات</button>
+  </div>
+  <div id="storeGuideAnswer" aria-live="polite">سلام. درباره محصولات، سفارش، پرداخت یا دریافت فایل سؤال کنید.</div>
+  <input id="storeGuideInput" type="text" placeholder="سؤال خود را اینجا بنویسید..." onkeydown="if(event.key==='Enter')submitStoreGuide()">
+  <div id="storeGuideActions">
+   <button class="btn primary" type="button" onclick="submitStoreGuide()">ارسال سؤال</button>
+   <a class="btn" href="https://wa.me/989198486057" target="_blank" rel="noopener">ارتباط با پشتیبانی</a>
+  </div>
+ </div>
+</div>
+<script>
+function openStoreGuide(){document.getElementById('storeGuideModal').classList.add('show');document.getElementById('storeGuideInput').focus()}
+function closeStoreGuide(){document.getElementById('storeGuideModal').classList.remove('show')}
+function answerStoreGuide(topic){
+ const answers={
+ payment:'در حال حاضر پرداخت آنلاین خودکار در فروشگاه فعال نیست. روش پرداخت و مبلغ نهایی را پیش از انتقال با پشتیبانی هماهنگ کنید. ارسال رسید به‌تنهایی به معنی تأیید پرداخت نیست.',
+ delivery:'تحویل خودکار و فوری فایل هنوز برای همه محصولات فعال نشده است. پیش از خرید، آماده‌بودن فایل و زمان تحویل همان محصول را از پشتیبانی تأیید کنید.',
+ order:'محصول را بررسی کنید و از مسیر ثبت سفارش اقدام کنید. درخواست سفارش از طریق واتساپ برای پشتیبانی ارسال می‌شود و تا زمان تأیید، سفارش قطعی یا پرداخت‌شده محسوب نمی‌شود.',
+ support:'پشتیبانی فروشگاه از طریق واتساپ با شماره +98 919 848 6057 و تلگرام @MivaNickhah در دسترس است.',
+ products:'محصولات در دسته‌هایی مانند ابزارهای هوش مصنوعی، قالب‌ها، منابع آموزشی و فایل‌های دیجیتال قرار می‌گیرند. توضیحات هر محصول را بخوانید و آماده‌بودن فایل را پیش از پرداخت بررسی کنید.'
+ };
+ document.getElementById('storeGuideAnswer').textContent=answers[topic]||'برای راهنمایی دقیق‌تر، با پشتیبانی فروشگاه تماس بگیرید.';
+}
+function submitStoreGuide(){
+ const q=(document.getElementById('storeGuideInput').value||'').trim().toLowerCase();
+ if(!q){document.getElementById('storeGuideAnswer').textContent='لطفاً سؤال خود را بنویسید.';return}
+ if(/پرداخت|کارت|ton|پول|قیمت/.test(q))answerStoreGuide('payment');
+ else if(/دانلود|دریافت|تحویل|فایل/.test(q))answerStoreGuide('delivery');
+ else if(/سفارش|خرید|ثبت/.test(q))answerStoreGuide('order');
+ else if(/پشتیبانی|تماس|واتساپ|تلگرام|ارتباط/.test(q))answerStoreGuide('support');
+ else if(/محصول|کالا|دسته|ابزار/.test(q))answerStoreGuide('products');
+ else document.getElementById('storeGuideAnswer').textContent='پاسخ این سؤال در راهنمای فعلی ثبت نشده است. برای دریافت پاسخ از پشتیبانی استفاده کنید. این نسخه هنوز به ChatGPT زنده متصل نیست.';
+}
+</script>
 </body></html>
