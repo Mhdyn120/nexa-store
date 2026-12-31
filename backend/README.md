@@ -1,35 +1,24 @@
-# NEXA DIGITAL API (Stage 1)
+# NEXA DIGITAL API
 
-This service is the server-side foundation for the store. It is not production-ready until deployed with a managed PostgreSQL database and all required secrets.
+## Payment-by-receipt workflow (manual verification)
+The API supports creating an order, uploading one bank/TON receipt, and reviewing submissions in the protected admin API. A submitted receipt is **not proof of settled funds**; the administrator must independently confirm the bank credit or on-chain transaction before marking an order paid.
 
-## Required environment variables
-- DATABASE_URL: PostgreSQL connection string
-- SESSION_SECRET: long random secret (32+ bytes)
-- ADMIN_EMAIL: dedicated administrator login email
-- ADMIN_PASSWORD_HASH: bcrypt hash generated with `npm run hash-password -- 'your-long-password'`
-- RP_ID: exact WebAuthn relying-party domain (for the current GitHub Pages site: `mhdyn120.github.io`)
-- ORIGIN: exact browser origin (for the current site: `https://mhdyn120.github.io`)
-- PORT: supplied by the hosting provider
+Required payment environment variables:
+- `BANK_CARD_NUMBER`: destination card number (digits only)
+- `BANK_ACCOUNT_NAME`: account holder display name
+- `TON_WALLET_ADDRESS`: destination TON wallet address
 
-Never commit passwords, tokens, database URLs, private keys, or session secrets.
+Optional customer fields are accepted at order creation. Receipt uploads are limited to 5 MB and JPEG, PNG, WebP or PDF.
 
-## Endpoints
-- `GET /healthz`
-- `POST /api/auth/password`
-- `POST /api/auth/passkey/register-options`
-- `POST /api/auth/passkey/register-verify`
-- `POST /api/auth/passkey/options`
-- `POST /api/auth/passkey/verify`
-- `POST /api/auth/logout`
-- `GET/POST /api/admin/products`
-- `PUT /api/admin/products/:id`
-- `GET /api/admin/orders`
-- `PATCH /api/admin/orders/:id/status`
+## Existing required environment variables
+- DATABASE_URL, SESSION_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD_HASH, RP_ID, ORIGIN
+- PORT supplied by host
 
-Passkeys use WebAuthn with required user verification. The server stores public credential keys only; biometric templates remain on the user's device.
+## Payment endpoints
+- GET /api/payment/methods
+- POST /api/orders (JSON: items, total, currency, optional customerEmail/customerTelegram)
+- POST /api/orders/:orderNumber/payment-proof (multipart: method=bank|ton, reference, receipt)
+- GET /api/admin/payment-submissions
+- GET /api/admin/payment-submissions/:id/receipt
 
-## Current limitations
-- The storefront has not yet been connected to these endpoints.
-- Product import, public order creation, payment verification, file delivery, Telegram bot integration, audit logs, CSRF protection, and operational monitoring remain later stages.
-- Payment status must never be set to paid without independent provider verification.
-- Deploy only after configuring secrets and a durable database.
+Order line items and totals submitted by a public browser are customer-provided values, not trusted accounting records. Reconcile them against the product catalogue and independently verify the transfer before marking paid. Payment provider integration, automatic settlement verification, automated delivery, CSRF hardening for admin cookie sessions, and production monitoring are not included. Do not mark an order paid based only on an uploaded receipt.
