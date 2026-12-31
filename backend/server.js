@@ -11,6 +11,8 @@ import {
   generateAuthenticationOptions, verifyAuthenticationResponse
 } from "@simplewebauthn/server";
 import { readFile } from "node:fs/promises";
+import multer from "multer";
+import crypto from "node:crypto";
 
 const { Pool } = pg;
 const app = express();
@@ -34,6 +36,8 @@ app.use(session({
   resave: false, saveUninitialized: false,
   cookie: { httpOnly: true, secure: true, sameSite: "none", maxAge: 8 * 60 * 60 * 1000 }
 }));
+const receiptUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1 }, fileFilter: (_req,file,cb) => cb(null, ["image/jpeg","image/png","image/webp","application/pdf"].includes(file.mimetype)) });
+const publicOrderLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 12, standardHeaders: "draft-8", legacyHeaders: false });
 const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 8, standardHeaders: "draft-8", legacyHeaders: false });
 const requireAdmin = (req,res,next) => req.session?.adminId === adminId ? next() : res.status(401).json({ error:"authentication_required" });
 
@@ -43,6 +47,56 @@ async function init() {
   const admin = await pool.query("INSERT INTO admins(email) VALUES($1) ON CONFLICT(email) DO UPDATE SET email=EXCLUDED.email RETURNING id", [adminEmail]);
   adminId = String(admin.rows[0].id);
 }
+
+app.get("/api/payment/methods", (_req,res) => {
+  res.set("Cache-Control","no-store");
+  res.json({
+    bank: { enabled: Boolean(process.env.BANK_CARD_NUMBER), cardNumber: process.env.BANK_CARD_NUMBER || "", accountName: process.env.BANK_ACCOUNT_NAME || "" },
+    ton: { enabled: Boolean(process.env.TON_WALLET_ADDRESS), walletAddress: process.env.TON_WALLET_ADDRESS || "", network: "TON" }
+  });
+});
+app.post("/api/orders", publicOrderLimiter, async (req,res) => {
+  try {
+    const { items, total, currency, customerEmail, customerTelegram } = req.body || {};
+    if (!Array.isArray(items) || items.length < 1 || items.length > 30 || !Number.isFinite(Number(total)) || Number(total) <= 0 || !["تومان","IRR","USD","TON"].includes(String(currency))) return res.status(400).json({error:"invalid_order"});
+    for (const item of items) {
+      if (!item || typeof item.title !== "string" || item.title.length > 180 || !Number.isFinite(Number(item.price)) || Number(item.price) <= 0) return res.status(400).json({error:"invalid_order_item"});
+    }
+    const orderNumber = "NX-" + Date.now().toString(36).toUpperCase() + "-" + crypto.randomBytes(3).toString("hex").toUpperCase();
+    const result = await pool.query(
+      "INSERT INTO orders(order_number,customer_email,customer_telegram,items,total,currency,status) VALUES($1,$2,$3,$4,$5,$6,'awaiting_payment') RETURNING id,order_number,total,currency,status,created_at",
+      [orderNumber, String(customerEmail||"").slice(0,254)||null, String(customerTelegram||"").slice(0,80)||null, JSON.stringify(items), Number(total), String(currency)]
+    );
+    res.status(201).json(result.rows[0]);
+  } catch { res.status(500).json({error:"order_creation_failed"}); }
+});
+app.post("/api/orders/:orderNumber/payment-proof", publicOrderLimiter, receiptUpload.single("receipt"), async (req,res) => {
+  try {
+    const method = String(req.body?.method || "");
+    const reference = String(req.body?.reference || "").trim().slice(0,160);
+    if (!["bank","ton"].includes(method) || !reference || !req.file) return res.status(400).json({error:"receipt_and_reference_required"});
+    const order = await pool.query("SELECT id,status FROM orders WHERE order_number=$1", [req.params.orderNumber]);
+    if (!order.rowCount || !["awaiting_payment","pending"].includes(order.rows[0].status)) return res.status(404).json({error:"order_not_found_or_closed"});
+    const result = await pool.query(
+      "INSERT INTO payment_submissions(order_id,method,reference,receipt_mime,receipt_data,receipt_name) VALUES($1,$2,$3,$4,$5,$6) RETURNING id,created_at",
+      [order.rows[0].id,method,reference,req.file.mimetype,req.file.buffer,req.file.originalname.slice(0,180)]
+    );
+    await pool.query("UPDATE orders SET status='payment_review',payment_reference=$1 WHERE id=$2",[reference,order.rows[0].id]);
+    res.status(201).json({ok:true,submissionId:result.rows[0].id,status:"payment_review",message:"رسید ثبت شد و پس از بررسی واریز واقعی تأیید می‌شود."});
+  } catch { res.status(500).json({error:"payment_submission_failed"}); }
+});
+app.get("/api/admin/payment-submissions/:id/receipt", requireAdmin, async (req,res) => {
+  const r=await pool.query("SELECT receipt_mime,receipt_data,receipt_name FROM payment_submissions WHERE id=$1",[req.params.id]);
+  if(!r.rowCount) return res.status(404).json({error:"not_found"});
+  res.set("Content-Type",r.rows[0].receipt_mime);
+  res.set("Content-Disposition", "inline; filename*=UTF-8''"+encodeURIComponent(r.rows[0].receipt_name));
+  res.send(r.rows[0].receipt_data);
+});
+app.get("/api/admin/payment-submissions", requireAdmin, async (_req,res) => {
+  const r=await pool.query("SELECT ps.id,ps.order_id,o.order_number,ps.method,ps.reference,ps.receipt_mime,ps.receipt_name,ps.created_at FROM payment_submissions ps JOIN orders o ON o.id=ps.order_id ORDER BY ps.created_at DESC LIMIT 200");
+  res.json(r.rows);
+});
+
 app.get("/healthz", async (_req,res) => {
   try { await pool.query("SELECT 1"); res.json({ ok:true, service:"nexa-digital-api" }); }
   catch { res.status(503).json({ ok:false }); }
