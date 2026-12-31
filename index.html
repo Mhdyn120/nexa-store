@@ -401,10 +401,30 @@ const NEXA_PAYMENT={
 };
 let activePaymentOrder=null;
 let activePaymentMethod=null;
+function localDateValue(date){
+ const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");
+ return y+"-"+m+"-"+d;
+}
+function readManualOrders(){
+ try{const rows=JSON.parse(localStorage.getItem("nexa_manual_orders_v1")||"[]");return Array.isArray(rows)?rows:[]}catch(e){return []}
+}
+function saveManualOrder(order,patch){
+ try{
+  const rows=readManualOrders(),i=rows.findIndex(x=>x.order_number===order.order_number);
+  const updated={...(i>=0?rows[i]:order),...patch,order_number:order.order_number};
+  if(i>=0)rows[i]=updated;else rows.unshift(updated);
+  localStorage.setItem("nexa_manual_orders_v1",JSON.stringify(rows.slice(0,100)));
+  return true;
+ }catch(e){return false}
+}
 function makeManualOrder(summary){
  const now=new Date();
  const stamp=now.getFullYear().toString()+String(now.getMonth()+1).padStart(2,"0")+String(now.getDate()).padStart(2,"0")+"-"+String(now.getHours()).padStart(2,"0")+String(now.getMinutes()).padStart(2,"0")+String(now.getSeconds()).padStart(2,"0");
- return {order_number:"NX-"+stamp,total:summary.totals[Object.keys(summary.totals)[0]],currency:Object.keys(summary.totals)[0]};
+ const suffix=Math.random().toString(36).slice(2,6).toUpperCase();
+ const currency=Object.keys(summary.totals)[0];
+ const order={order_number:"NX-"+stamp+"-"+suffix,total:summary.totals[currency],currency,items:summary.lines,created_at:now.toISOString(),status:"در انتظار پرداخت"};
+ saveManualOrder(order,{});
+ return order;
 }
 async function showPaymentMethod(method){
  const box=document.getElementById("paymentDetails");
@@ -421,7 +441,7 @@ async function showPaymentMethod(method){
  '<p class="notice">'+(fa?"پس از انتقال وجه، تاریخ و ساعت دقیق واریز و شماره پیگیری را وارد کنید. سپس تصویر رسید را از همین صفحه برای پشتیبانی ارسال کنید. رسید به‌تنهایی تأیید پرداخت نیست.":"After transferring, enter the exact date, time and reference, then share the receipt from this page with support. A receipt alone does not confirm payment.")+'</p>'+
  '<form id="receiptForm" onsubmit="submitPaymentReceipt(event)"><label>'+(fa?"تاریخ واریز":"Transfer date")+'<input class="field" name="transferDate" type="date" required style="width:100%"></label><label style="display:block;margin-top:9px">'+(fa?"ساعت واریز":"Transfer time")+'<input class="field" name="transferTime" type="time" required style="width:100%"></label><label style="display:block;margin-top:9px">'+(fa?"شماره پیگیری / شناسه تراکنش":"Bank reference / transaction ID")+'<input class="field" name="reference" required maxlength="160" style="width:100%" placeholder="'+(method==="iran"?"شماره پیگیری بانکی":"Transaction hash")+'"></label><label style="display:block;margin-top:9px">'+(fa?"تصویر رسید یا PDF":"Receipt image or PDF")+'<input class="field" name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required style="width:100%"></label><button class="btn primary" type="submit" style="margin-top:12px;width:100%">'+(fa?"ارسال رسید و مشخصات از طریق گوشی":"Share receipt and payment details")+'</button></form><div id="receiptStatus" class="small" aria-live="polite"></div></div>';
  const dateField=document.querySelector('#receiptForm [name="transferDate"]');
- if(dateField)dateField.value=new Date().toISOString().slice(0,10);
+ if(dateField)dateField.value=localDateValue(new Date());
 }
 async function submitPaymentReceipt(event){
  event.preventDefault();
@@ -429,14 +449,19 @@ async function submitPaymentReceipt(event){
  if(!activePaymentOrder||!activePaymentMethod)return;
  if(!file||file.size>5*1024*1024){status.textContent=lang==="fa"?"فایل باید حداکثر ۵ مگابایت باشد.":"File must be 5 MB or smaller.";return}
  const summary=cartSummary();
+ const transferDate=form.elements.transferDate.value;
+ const transferTime=form.elements.transferTime.value;
+ const reference=form.elements.reference.value.trim();
+ const orderPatch={transfer_date:transferDate,transfer_time:transferTime,reference,receipt_name:file.name,receipt_size:file.size,status:"مشخصات رسید آماده ارسال"};
+ const saved=saveManualOrder(activePaymentOrder,orderPatch);
  const textMessage=[
   "NEXA DIGITAL — درخواست بررسی پرداخت",
   "شماره سفارش: "+activePaymentOrder.order_number,
   "روش پرداخت: "+(activePaymentMethod==="iran"?"کارت بانکی":"TON"),
   "مبلغ: "+formatMoney(activePaymentOrder.total,activePaymentOrder.currency),
-  "تاریخ واریز: "+form.elements.transferDate.value,
-  "ساعت واریز: "+form.elements.transferTime.value,
-  "شماره پیگیری / شناسه تراکنش: "+form.elements.reference.value.trim(),
+  "تاریخ واریز: "+transferDate,
+  "ساعت واریز: "+transferTime,
+  "شماره پیگیری / شناسه تراکنش: "+reference,
   "محصولات: "+summary.lines.join(" | "),
   "لطفاً واریز را بررسی کنید. این پیام به‌معنی تأیید پرداخت نیست."
  ].join("\n");
@@ -446,7 +471,8 @@ async function submitPaymentReceipt(event){
    const shareData={title:"NEXA DIGITAL — Payment receipt",text:textMessage,files:[file]};
    if(!navigator.canShare||navigator.canShare({files:[file]})){
     await navigator.share(shareData);
-    status.textContent=lang==="fa"?"پنجره اشتراک‌گذاری باز شد. ارسال فایل به پشتیبانی را در گوشی تکمیل کنید.":"Share sheet opened. Complete sending the file to support.";
+    saveManualOrder(activePaymentOrder,{...orderPatch,status:"اشتراک‌گذاری رسید از گوشی انجام شد؛ تأیید پرداخت در انتظار بررسی مدیر"});
+    status.textContent=lang==="fa"?"پنجره اشتراک‌گذاری تکمیل شد. وضعیت پرداخت همچنان در انتظار بررسی مدیر است.":"Sharing completed. Payment is still awaiting administrator review.";
     return;
    }
   }
@@ -454,7 +480,8 @@ async function submitPaymentReceipt(event){
   if(err&&err.name==="AbortError"){status.textContent=lang==="fa"?"ارسال لغو شد؛ اطلاعات و فایل همچنان در فرم باقی مانده‌اند.":"Sharing cancelled; your form and file are still here.";return}
  }
  const wa="https://wa.me/"+NEXA_PAYMENT.whatsapp.replace(/\D/g,"")+"?text="+encodeURIComponent(textMessage);
- status.innerHTML=lang==="fa"?'واتساپ باز می‌شود. فایل رسید را در واتساپ به پیام پیوست و ارسال کنید. <a class="btn" target="_blank" rel="noopener" href="'+wa+'">بازکردن واتساپ</a>':'WhatsApp will open. Attach the receipt file there. <a class="btn" target="_blank" rel="noopener" href="'+wa+'">Open WhatsApp</a>';
+ status.innerHTML=(saved?"":"ذخیره محلی سفارش در این مرورگر انجام نشد. ") +(lang==="fa"?'واتساپ باز می‌شود. فایل رسید را در واتساپ به پیام پیوست و ارسال کنید؛ سفارش تا بررسی مدیر در انتظار است. <a class="btn" target="_blank" rel="noopener" href="'+wa+'">بازکردن واتساپ</a>':'WhatsApp will open. Attach the receipt file there; the order remains pending review. <a class="btn" target="_blank" rel="noopener" href="'+wa+'">Open WhatsApp</a>');
+ saveManualOrder(activePaymentOrder,{...orderPatch,status:"پیام آماده واتساپ؛ ارسال فایل باید توسط مشتری تکمیل شود"});
 }
 async function copyPaymentText(value){try{await navigator.clipboard.writeText(value);alert(lang==="fa"?"کپی شد.":"Copied.")}catch(e){prompt(lang==="fa"?"متن را کپی کنید:":"Copy this text:",value)}}
 function sendOrder(){if(!cart.length)return;const s=cartSummary();const totals=Object.entries(s.totals).map(([currency,total])=>formatMoney(total,currency));const msg=[t("orderIntro"),...s.lines,t("orderEnd"),(lang==="fa"?"جمع کل: ":"Total: ")+totals.join(" + "),(lang==="fa"?"این پیام درخواست سفارش است و به‌معنی تأیید پرداخت نیست.":"This is an order request, not payment confirmation.")].join("\n");window.open("https://wa.me/989198486057?text="+encodeURIComponent(msg),"_blank","noopener");}
