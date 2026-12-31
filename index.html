@@ -393,40 +393,68 @@ function removeCart(i){cart.splice(i,1);localStorage.setItem("nexa_cart_v2",JSON
 function closeModal(id){document.getElementById(id).classList.remove("show")}
 function cartSummary(){const totals={};const lines=cart.map(id=>products.find(p=>p.id===id)).filter(Boolean).map((p,i)=>{const price=Number(p.sale)>0&&Number(p.sale)<Number(p.price)?Number(p.sale):Number(p.price);const currency=p.currency||"تومان";totals[currency]=(totals[currency]||0)+price;return (i+1)+". "+(lang==="fa"?p.title:p.enTitle||p.title)+" — "+formatMoney(price,currency)});return {totals,lines}}
 function openPayment(){if(!cart.length)return;document.getElementById("paymentDetails").innerHTML="";document.getElementById("paymentModal").classList.add("show")}
-const NEXA_API_BASE=(window.NEXA_API_BASE||"").replace(/\/$/,"");
+const NEXA_PAYMENT={
+ cardNumber:"6037991798834267",
+ accountName:"مهدی نیک خواه",
+ tonWallet:"UQBk93tImfGBh0rD0hDHyptyAwF6W4z5I8AeuF3ONDOgR2lC",
+ whatsapp:"+989198486057"
+};
 let activePaymentOrder=null;
+let activePaymentMethod=null;
+function makeManualOrder(summary){
+ const now=new Date();
+ const stamp=now.getFullYear().toString()+String(now.getMonth()+1).padStart(2,"0")+String(now.getDate()).padStart(2,"0")+"-"+String(now.getHours()).padStart(2,"0")+String(now.getMinutes()).padStart(2,"0")+String(now.getSeconds()).padStart(2,"0");
+ return {order_number:"NX-"+stamp,total:summary.totals[Object.keys(summary.totals)[0]],currency:Object.keys(summary.totals)[0]};
+}
 async function showPaymentMethod(method){
  const box=document.getElementById("paymentDetails");
- const summary=cartSummary(); const currencies=Object.keys(summary.totals);
- if(currencies.length!==1){box.textContent="سبد خرید باید فقط شامل یک نوع ارز باشد.";return}
- if(!NEXA_API_BASE){box.innerHTML='<div class="notice">ثبت رسید تا زمان راه‌اندازی سرور فروشگاه فعال نیست. زیرساخت API در حال آماده‌سازی است.</div>';return}
- box.textContent="در حال آماده‌سازی سفارش…";
- try{
-  const methods=await fetch(NEXA_API_BASE+"/api/payment/methods").then(r=>{if(!r.ok)throw Error();return r.json()});
-  const key=method==="iran"?"bank":"ton", config=methods[key];
-  if(!config?.enabled){box.textContent=method==="iran"?"اطلاعات کارت بانکی هنوز در سرور تنظیم نشده است.":"آدرس کیف پول TON هنوز در سرور تنظیم نشده است.";return}
-  const items=summary.lines.map((line,i)=>{const p=products.find(x=>x.id===cart[i]);const price=Number(p.sale)>0&&Number(p.sale)<Number(p.price)?Number(p.sale):Number(p.price);return {title:lang==="fa"?p.title:(p.enTitle||p.title),price,currency:p.currency||"تومان"}});
-  const order=await fetch(NEXA_API_BASE+"/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items,total:summary.totals[currencies[0]],currency:currencies[0]})}).then(async r=>{const j=await r.json();if(!r.ok)throw Error(j.error||"order_failed");return j});
-  activePaymentOrder=order;
-  const destination=method==="iran"?'<p>شماره کارت: <b dir="ltr">'+safe(config.cardNumber)+'</b></p><p>به نام: <b>'+safe(config.accountName)+'</b></p>':'<p>شبکه: TON</p><p dir="ltr" style="overflow-wrap:anywhere"><b>'+safe(config.walletAddress)+'</b></p>';
-  box.innerHTML='<div class="info"><h3>سفارش '+safe(order.order_number)+'</h3><p>مبلغ سفارش: <b>'+safe(formatMoney(Number(order.total),order.currency))+'</b></p>'+destination+'<p class="small">پس از انتقال، تصویر رسید یا فایل PDF را بارگذاری و شناسه پیگیری را وارد کنید. ثبت رسید به‌معنی تأیید پرداخت نیست.</p><form id="receiptForm" onsubmit="submitPaymentReceipt(event)"><label>شناسه پیگیری / تراکنش<input class="field" name="reference" required maxlength="160" style="width:100%" placeholder="شماره پیگیری بانکی یا Tx hash"></label><label style="display:block;margin-top:10px">تصویر رسید یا PDF<input class="field" name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required style="width:100%"></label><button class="btn primary" type="submit" style="margin-top:12px">ارسال رسید برای بررسی</button></form><div id="receiptStatus" class="small" aria-live="polite"></div></div>';
- }catch(e){box.innerHTML='<div class="notice">ارتباط با سرور پرداخت برقرار نشد. سفارش یا رسید ثبت نشده است.</div>'}
+ const summary=cartSummary(), currencies=Object.keys(summary.totals);
+ if(!cart.length){box.textContent=lang==="fa"?"سبد خرید خالی است.":"Your cart is empty.";return}
+ if(currencies.length!==1){box.textContent=lang==="fa"?"سبد خرید باید فقط شامل یک نوع ارز باشد.":"Keep one currency per order.";return}
+ activePaymentMethod=method;
+ activePaymentOrder=makeManualOrder(summary);
+ const fa=lang==="fa";
+ const destination=method==="iran"
+  ? '<div class="cartline"><span>شماره کارت</span><strong dir="ltr">'+safe(NEXA_PAYMENT.cardNumber)+'</strong><button class="btn" type="button" onclick="copyPaymentText(NEXA_PAYMENT.cardNumber)">کپی</button></div><div class="cartline"><span>به نام</span><strong>'+safe(NEXA_PAYMENT.accountName)+'</strong></div>'
+  : '<div class="cartline"><span>شبکه انتقال</span><strong>TON</strong></div><div class="cartline"><span dir="ltr" style="overflow-wrap:anywhere">'+safe(NEXA_PAYMENT.tonWallet)+'</span><button class="btn" type="button" onclick="copyPaymentText(NEXA_PAYMENT.tonWallet)">کپی آدرس</button></div>';
+ box.innerHTML='<div class="info"><h3>'+ (fa?"سفارش ":"Order ")+safe(activePaymentOrder.order_number)+'</h3><p>'+(fa?"مبلغ قابل پرداخت: ":"Amount due: ")+'<b>'+safe(formatMoney(activePaymentOrder.total,activePaymentOrder.currency))+'</b></p>'+destination+
+ '<p class="notice">'+(fa?"پس از انتقال وجه، تاریخ و ساعت دقیق واریز و شماره پیگیری را وارد کنید. سپس تصویر رسید را از همین صفحه برای پشتیبانی ارسال کنید. رسید به‌تنهایی تأیید پرداخت نیست.":"After transferring, enter the exact date, time and reference, then share the receipt from this page with support. A receipt alone does not confirm payment.")+'</p>'+
+ '<form id="receiptForm" onsubmit="submitPaymentReceipt(event)"><label>'+(fa?"تاریخ واریز":"Transfer date")+'<input class="field" name="transferDate" type="date" required style="width:100%"></label><label style="display:block;margin-top:9px">'+(fa?"ساعت واریز":"Transfer time")+'<input class="field" name="transferTime" type="time" required style="width:100%"></label><label style="display:block;margin-top:9px">'+(fa?"شماره پیگیری / شناسه تراکنش":"Bank reference / transaction ID")+'<input class="field" name="reference" required maxlength="160" style="width:100%" placeholder="'+(method==="iran"?"شماره پیگیری بانکی":"Transaction hash")+'"></label><label style="display:block;margin-top:9px">'+(fa?"تصویر رسید یا PDF":"Receipt image or PDF")+'<input class="field" name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required style="width:100%"></label><button class="btn primary" type="submit" style="margin-top:12px;width:100%">'+(fa?"ارسال رسید و مشخصات از طریق گوشی":"Share receipt and payment details")+'</button></form><div id="receiptStatus" class="small" aria-live="polite"></div></div>';
+ const dateField=document.querySelector('#receiptForm [name="transferDate"]');
+ if(dateField)dateField.value=new Date().toISOString().slice(0,10);
 }
 async function submitPaymentReceipt(event){
  event.preventDefault();
- const form=event.currentTarget, status=document.getElementById("receiptStatus");
- if(!activePaymentOrder||!NEXA_API_BASE)return;
- const file=form.elements.receipt.files[0];
- if(!file||file.size>5*1024*1024){status.textContent="فایل باید حداکثر ۵ مگابایت باشد.";return}
- const method=form.closest(".info").textContent.includes("شماره کارت")?"bank":"ton";
- const data=new FormData();data.append("method",method);data.append("reference",form.elements.reference.value.trim());data.append("receipt",file);
- status.textContent="در حال ارسال رسید…";
+ const form=event.currentTarget,status=document.getElementById("receiptStatus"),file=form.elements.receipt.files[0];
+ if(!activePaymentOrder||!activePaymentMethod)return;
+ if(!file||file.size>5*1024*1024){status.textContent=lang==="fa"?"فایل باید حداکثر ۵ مگابایت باشد.":"File must be 5 MB or smaller.";return}
+ const summary=cartSummary();
+ const textMessage=[
+  "NEXA DIGITAL — درخواست بررسی پرداخت",
+  "شماره سفارش: "+activePaymentOrder.order_number,
+  "روش پرداخت: "+(activePaymentMethod==="iran"?"کارت بانکی":"TON"),
+  "مبلغ: "+formatMoney(activePaymentOrder.total,activePaymentOrder.currency),
+  "تاریخ واریز: "+form.elements.transferDate.value,
+  "ساعت واریز: "+form.elements.transferTime.value,
+  "شماره پیگیری / شناسه تراکنش: "+form.elements.reference.value.trim(),
+  "محصولات: "+summary.lines.join(" | "),
+  "لطفاً واریز را بررسی کنید. این پیام به‌معنی تأیید پرداخت نیست."
+ ].join("\n");
+ status.textContent=lang==="fa"?"در حال آماده‌سازی ارسال رسید…":"Preparing receipt sharing…";
  try{
-  const response=await fetch(NEXA_API_BASE+"/api/orders/"+encodeURIComponent(activePaymentOrder.order_number)+"/payment-proof",{method:"POST",body:data});
-  const result=await response.json();if(!response.ok)throw Error(result.error||"upload_failed");
-  status.textContent="رسید ثبت شد. سفارش در انتظار بررسی و تأیید واریز واقعی است.";
-  cart=[];localStorage.setItem("nexa_cart_v2","[]");renderCart();renderProducts();
- }catch(e){status.textContent="ارسال رسید ناموفق بود؛ لطفاً اتصال اینترنت و فایل را بررسی کنید."}
+  if(navigator.share){
+   const shareData={title:"NEXA DIGITAL — Payment receipt",text:textMessage,files:[file]};
+   if(!navigator.canShare||navigator.canShare({files:[file]})){
+    await navigator.share(shareData);
+    status.textContent=lang==="fa"?"پنجره اشتراک‌گذاری باز شد. ارسال فایل به پشتیبانی را در گوشی تکمیل کنید.":"Share sheet opened. Complete sending the file to support.";
+    return;
+   }
+  }
+ }catch(err){
+  if(err&&err.name==="AbortError"){status.textContent=lang==="fa"?"ارسال لغو شد؛ اطلاعات و فایل همچنان در فرم باقی مانده‌اند.":"Sharing cancelled; your form and file are still here.";return}
+ }
+ const wa="https://wa.me/"+NEXA_PAYMENT.whatsapp.replace(/\D/g,"")+"?text="+encodeURIComponent(textMessage);
+ status.innerHTML=lang==="fa"?'واتساپ باز می‌شود. فایل رسید را در واتساپ به پیام پیوست و ارسال کنید. <a class="btn" target="_blank" rel="noopener" href="'+wa+'">بازکردن واتساپ</a>':'WhatsApp will open. Attach the receipt file there. <a class="btn" target="_blank" rel="noopener" href="'+wa+'">Open WhatsApp</a>';
 }
 async function copyPaymentText(value){try{await navigator.clipboard.writeText(value);alert(lang==="fa"?"کپی شد.":"Copied.")}catch(e){prompt(lang==="fa"?"متن را کپی کنید:":"Copy this text:",value)}}
 function sendOrder(){if(!cart.length)return;const s=cartSummary();const totals=Object.entries(s.totals).map(([currency,total])=>formatMoney(total,currency));const msg=[t("orderIntro"),...s.lines,t("orderEnd"),(lang==="fa"?"جمع کل: ":"Total: ")+totals.join(" + "),(lang==="fa"?"این پیام درخواست سفارش است و به‌معنی تأیید پرداخت نیست.":"This is an order request, not payment confirmation.")].join("\n");window.open("https://wa.me/989198486057?text="+encodeURIComponent(msg),"_blank","noopener");}
