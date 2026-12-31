@@ -44,3 +44,14 @@ CREATE TABLE IF NOT EXISTS orders (
 );
 CREATE INDEX IF NOT EXISTS orders_status_created_idx ON orders(status, created_at DESC);
 CREATE INDEX IF NOT EXISTS products_category_active_idx ON products(category, active);
+CREATE TABLE IF NOT EXISTS payment_submissions (
+  id BIGSERIAL PRIMARY KEY,
+  order_id BIGINT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  method TEXT NOT NULL CHECK (method IN ('bank','ton')),
+  reference TEXT NOT NULL,
+  receipt_mime TEXT NOT NULL CHECK (receipt_mime IN ('image/jpeg','image/png','image/webp','application/pdf')),
+  receipt_data BYTEA NOT NULL,
+  receipt_name TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS payment_submissions_order_idx ON payment_submissions(order_id, created_at DESC);
