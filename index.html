@@ -159,9 +159,36 @@ button:disabled{cursor:not-allowed;opacity:.65}
 .overlay[role="dialog"]{overscroll-behavior:contain}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media(max-width:500px){.modal{padding:16px;border-radius:16px}.overlay{padding:9px}.product-actions{flex-wrap:wrap}.product-actions button{min-width:0}}
+
+/* Lightweight visitor gate (client-side only; not a security CAPTCHA) */
+.human-gate{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,6,11,.94);backdrop-filter:blur(12px)}
+.human-gate.show{display:flex}
+.human-card{width:min(430px,100%);padding:28px 24px;border:1px solid #8e7549;border-radius:20px;background:linear-gradient(145deg,#19212d,#0d121a);box-shadow:0 24px 80px #000b;text-align:center}
+.human-brand{font-weight:900;letter-spacing:2px;color:#f0d99c;font-size:20px}
+.human-card h1{font-size:23px;margin:14px 0 4px}
+.human-card p{color:#a9b0ba;font-size:13px;line-height:1.9;margin:6px 0 18px}
+.human-check{display:flex;align-items:center;justify-content:center;gap:12px;padding:14px;border:1px solid #465264;border-radius:13px;background:#0a1019;cursor:pointer;font-weight:700}
+.human-check input{width:22px;height:22px;accent-color:#d8b36a}
+.human-continue{width:100%;margin-top:14px;padding:12px;border:0;border-radius:12px;background:linear-gradient(120deg,#bd8f42,#f3dda4);color:#17130a;font-weight:900;opacity:.5;cursor:not-allowed}
+.human-continue.ready{opacity:1;cursor:pointer}
+.human-note{font-size:10px!important;color:#7f8997!important;margin-top:15px!important}
+@media(prefers-reduced-motion:reduce){.human-gate *{transition:none!important}}
+
 </style>
 </head>
 <body>
+
+<div class="human-gate" id="humanGate" role="dialog" aria-modal="true" aria-labelledby="humanTitle">
+  <div class="human-card">
+    <div class="human-brand">NEXA DIGITAL</div>
+    <h1 id="humanTitle" data-human-fa="تأیید ورود بازدیدکننده" data-human-en="Verify your visit">تأیید ورود بازدیدکننده</h1>
+    <p id="humanIntro" data-human-fa="برای ورود به فروشگاه، تأیید کنید که یک بازدیدکننده واقعی هستید." data-human-en="Before entering the store, confirm that you are a real visitor.">برای ورود به فروشگاه، تأیید کنید که یک بازدیدکننده واقعی هستید.</p>
+    <label class="human-check" for="humanConfirm"><input id="humanConfirm" type="checkbox"><span id="humanLabel" data-human-fa="من ربات نیستم" data-human-en="I'm not a robot">من ربات نیستم</span></label>
+    <button class="human-continue" id="humanContinue" type="button" disabled data-human-fa="ورود به فروشگاه" data-human-en="Enter store">ورود به فروشگاه</button>
+    <p class="human-note" id="humanNote" data-human-fa="این بررسی ساده در مرورگر انجام می‌شود و CAPTCHA امنیتی یا محافظت قطعی در برابر ربات‌ها نیست." data-human-en="This is a basic browser-side check, not a secure CAPTCHA or guaranteed bot protection.">این بررسی ساده در مرورگر انجام می‌شود و CAPTCHA امنیتی یا محافظت قطعی در برابر ربات‌ها نیست.</p>
+  </div>
+</div>
+
 <header><div class="wrap nav"><a class="brand" href="#"><span>NEXA</span> DIGITAL</a><nav class="links"><a href="#shop" data-i="navShop">فروشگاه</a><a href="#about" data-i="navAbout">درباره ما</a><a href="#policies" data-i="navRules">قوانین</a><a href="#contact" data-i="navSupport">پشتیبانی</a></nav><div class="actions"><button class="btn lang" id="langBtn" onclick="toggleLanguage()">EN</button><button class="btn" onclick="openCart()"><span data-i="cart">سبد خرید</span> <b id="cartCount">۰</b></button></div></div></header>
 <main class="wrap">
 <div class="hero"><div><div class="eyebrow">SMART DIGITAL PRODUCTS</div><h1 data-i="heroTitle">ابزارهای حرفه‌ای برای دنیای <em>دیجیتال</em></h1><p data-i="heroText">محصولات دیجیتال، قالب‌ها، ابزارهای هوش مصنوعی، منابع آموزشی و فایل‌های خلاقانه را در یک فروشگاه پیدا کنید.</p><div class="actions"><a class="btn primary" href="#shop" data-i="browse">مشاهده محصولات</a><a class="btn" href="#contact" data-i="contactUs">ارتباط با ما</a></div></div><div class="hero-art"><div class="hero-art-top"><span class="hero-monogram">N✦</span><span class="hero-art-label">NEXA DIGITAL / STORE</span></div><div class="hero-symbol"><b>N✦</b></div><div class="hero-art-bottom">DISCOVER · CREATE · BUILD</div></div></div>
@@ -282,6 +309,39 @@ function saveAdminProduct(){const title=document.getElementById("aTitle").value.
 function renderAdminProducts(){document.getElementById("adminProducts").innerHTML="<h3>فهرست محصولات</h3>"+products.map(p=>'<div class="cartline"><span>'+safe(p.title)+' · '+catName(p.cat)+'</span><span><button class="btn" onclick="editAdmin('+p.id+')">ویرایش</button> <button class="btn" onclick="deleteAdmin('+p.id+')">حذف</button></span></div>').join("")}
 function editAdmin(id){const p=products.find(x=>x.id===id);if(!p)return;document.getElementById("aId").value=p.id;document.getElementById("aTitle").value=p.title;document.getElementById("aEnTitle").value=p.enTitle||p.title;document.getElementById("aCat").value=p.cat;document.getElementById("aDesc").value=p.desc;document.getElementById("aEnDesc").value=p.enDesc||p.desc;document.getElementById("aPrice").value=p.price||"";document.getElementById("aSale").value=p.sale||"";document.getElementById("aCurrency").value=p.currency||"تومان";document.getElementById("aIcon").value=p.icon||"📦"}
 function deleteAdmin(id){if(!confirm("محصول حذف شود؟"))return;products=products.filter(p=>p.id!==id);saveProducts();renderProducts();renderAdminProducts()}
+
+/* Lightweight visitor gate: session-only, client-side interaction check. */
+(function(){
+ const gate=document.getElementById("humanGate");
+ const check=document.getElementById("humanConfirm");
+ const enter=document.getElementById("humanContinue");
+ function syncHumanLanguage(){
+   const en=(typeof lang!=="undefined" && lang==="en");
+   ["humanTitle","humanIntro","humanLabel","humanNote","humanContinue"].forEach(id=>{
+     const el=document.getElementById(id); if(el) el.textContent=en?el.dataset.humanEn:el.dataset.humanFa;
+   });
+ }
+ function showGate(){
+   if(sessionStorage.getItem("nexa_human_check_v1")==="passed") return;
+   gate.classList.add("show");
+   document.body.style.overflow="hidden";
+   syncHumanLanguage();
+ }
+ check.addEventListener("change",()=>{enter.disabled=!check.checked;enter.classList.toggle("ready",check.checked);});
+ enter.addEventListener("click",()=>{
+   if(!check.checked)return;
+   sessionStorage.setItem("nexa_human_check_v1","passed");
+   gate.classList.remove("show");
+   document.body.style.overflow="";
+ });
+ window.addEventListener("load",showGate);
+ window.addEventListener("storage",syncHumanLanguage);
+ const oldToggleLanguage=window.toggleLanguage;
+ if(typeof oldToggleLanguage==="function"){
+   window.toggleLanguage=function(){oldToggleLanguage();syncHumanLanguage();};
+ }
+})();
+
 renderProducts();
 </script>
 </body></html>
